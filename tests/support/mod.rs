@@ -117,6 +117,17 @@ pub fn decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Days since 1970-01-01 of a `YYYY-MM-DD` date (Hinnant's days_from_civil).
+pub fn day(date: &str) -> i64 {
+    let p: Vec<i64> = date.split('-').map(|x| x.parse().unwrap()).collect();
+    let (y, m, d) = (p[0] - i64::from(p[1] <= 2), p[1], p[2]);
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
 fn read_req(stream: &mut TcpStream) -> Option<Req> {
     let mut reader = BufReader::new(stream.try_clone().ok()?);
     let mut line = String::new();
@@ -239,17 +250,33 @@ fn route(req: &Req, state: &Arc<Mutex<State>>) -> Answer {
         ("GET", "programmedetails", true) => match adv {
             "2000001" => answer(200, fixture("programme-details.json")),
             "2000002" => answer(200, fixture("programme-details-notjoined.json")),
-            _ => answer(404, ""),
+            "2000003" => answer(200, fixture("programme-details-pending.json")),
+            _ => answer(404, fixture("error-missing-relationship.json")),
         },
+        // Awin answers a programme not joined with a 401 here, not a 403.
         ("GET", "commissiongroups", true) => match adv {
             "2000001" => answer(200, fixture("commission-groups.json")),
-            _ => answer(403, ""),
+            _ => answer(401, fixture("error-missing-relationship.json")),
         },
         ("GET", "transactions/", true) => {
             let start = req.q("startDate").unwrap_or("");
             let end = req.q("endDate").unwrap_or("");
             if start.len() != 19 || end.len() != 19 {
-                return answer(400, r#"{"error":"bad date"}"#);
+                return answer(
+                    400,
+                    format!(
+                        r#"{{"error":"type.mismatch","description":"Wrong data type for parameter '{}'"}}"#,
+                        if start.len() != 19 {
+                            "startDate"
+                        } else {
+                            "endDate"
+                        }
+                    ),
+                );
+            }
+            // Awin counts the dates' days apart, not the hours.
+            if day(&end[..10]) - day(&start[..10]) > 31 {
+                return answer(400, fixture("error-range.json"));
             }
             if start.starts_with("2026-01") {
                 answer(200, fixture("transactions-january.json"))
@@ -277,6 +304,17 @@ fn route(req: &Req, state: &Arc<Mutex<State>>) -> Answer {
         }
         ("GET", "linkbuilder/quota", true) => answer(200, fixture("link-quota.json")),
         ("POST", "promotions", false) => answer(200, fixture("offers-page-1.json")),
+        ("GET", e, true)
+            if e.starts_with("awinfeeds/download/")
+                && req
+                    .header("Accept")
+                    .is_some_and(|a| a.contains("application/json")) =>
+        {
+            answer(
+                406,
+                r#"{"error":"exception","description":"Not Acceptable (406 NOT_ACCEPTABLE)"}"#,
+            )
+        }
         ("GET", e, true) if e.starts_with("awinfeeds/download/") => {
             match e.trim_start_matches("awinfeeds/download/") {
                 "2000001-retail-en_US.jsonl" => answer(200, fixture("feed-en_US.jsonl")),

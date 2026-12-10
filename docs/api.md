@@ -3,9 +3,9 @@
 Everything here comes from Awin's own documentation: help.awin.com (also
 served as developer.awin.com), the success.awin.com articles, and the
 Publisher API pages of the old wiki.awin.com, read through the Internet
-Archive because they now redirect. Statements marked **unconfirmed** are not
-documented and have not yet been checked against a real account; the first
-real calls settle them, and this page changes with what they show.
+Archive because they now redirect. Answers from api.awin.com with a valid
+token checked the shapes; **live:** marks what they showed. Statements marked
+**unconfirmed** are neither documented nor seen yet.
 
 ## Base, token, limits
 
@@ -28,6 +28,7 @@ and offers exist only on the legacy API, so awin uses the legacy API alone.
 
 | Status | What awin does |
 |---|---|
+| any, with code `missing.relationship` | Exit 4, with a remedy pointing at the programme's membership. Awin sends it with a 401 (commission groups) or a 404 (programme details), so it is read before the status. |
 | 401 | Exit 3, `credential_refused`, with the login remedy |
 | 403 | Exit 3, `forbidden`: the token cannot see that publisher or advertiser |
 | 404 | Exit 4 |
@@ -42,11 +43,23 @@ valid token:
 {"error":"invalid_token","description":"Invalid access token"}
 ```
 
-The legacy 400, 403, 404 and 429 bodies are **unconfirmed**. The message
-reader takes `error`, `code` or `title` as the code and `detail`,
-`description`, `message` or `errorMessage` as the text, so the RFC 9457 shape
-of the new API reads too, and a body in neither shape is printed field by
-field.
+**Live**, with a valid token (the text as awin printed it, `code: message`):
+
+| Status | Code and message | From |
+|---|---|---|
+| 401 | `missing.relationship: No relationship exists between publisherId … and advertiserId …` | commission groups of a programme not joined |
+| 404 | `missing.relationship: No any relationship exists between publisherId … and advertiserId …` | programme details of an unknown advertiser |
+| 400 | `input.validation: This endpoint only supports a date range of 31 days. Please adjust your startDate or endDate.` | transactions over 31 days |
+| 400 | `type.mismatch: Wrong data type for parameter 'endDate'` | transactions with a date and no time |
+| 406 | `exception: Not Acceptable (406 NOT_ACCEPTABLE)` | the feed download with `Accept: application/json` |
+
+The field names of those bodies were not captured; the 401 bodies above
+suggest `{"error", "description"}`. `awin api` now prints Awin's own body on
+an error answer (in text mode), so the next call shows them. The 403 and 429
+bodies are **unconfirmed**. The message reader takes `error`, `code` or
+`title` as the code and `detail`, `description`, `message` or `errorMessage`
+as the text, so the RFC 9457 shape of the new API reads too, and a body in
+neither shape is printed field by field.
 
 ## Endpoints
 
@@ -71,7 +84,8 @@ minutes to reach the API.
 An array of `{id, name, displayUrl, clickThroughUrl, logoUrl, linkStatus,
 currencyCode, primaryRegion {countryCode, name}, primarySector, status,
 validDomains [{domain}], description}`. `status` is `active` or `hidden`, not
-the relationship.
+the relationship. **Live:** the shape matches, and `status` comes
+capitalized (`"Active"`); awin prints it in lower case.
 
 ### `GET /publishers/{id}/programmedetails?advertiserId=` (`awin programme`)
 
@@ -80,11 +94,16 @@ so a programme you have not joined still answers.
 
 ```text
 programmeInfo  {id, name, membershipStatus, currencyCode, primaryRegion, primarySector,
-                deeplinkEnabled, linkStatus, displayUrl, clickThroughUrl, validDomains, description}
+                deeplinkEnabled, linkStatus, displayUrl, clickThroughUrl, validDomains,
+                description, logoUrl, trackingTransparency [string]}
 commissionRange [{min, max, type: "percentage" | "amount"}]   amounts in the programme's currency
 kpi            {epc, conversionRate, approvalPercentage, validationDays,
                 averagePaymentTime (a string), awinIndex}      may be all null
 ```
+
+**Live:** `membershipStatus` comes capitalized (`"Joined"`, `"Pending"`);
+awin lowers it. `commissionRange` can be an empty array; `awin programme`
+then shows no commission and says so.
 
 **No Awin API gives the cookie length.** `awin programme` says so and links
 the profile page, `https://ui.awin.com/merchant-profile/{advertiserId}`,
@@ -99,7 +118,9 @@ which shows it.
 ```
 
 Answered for joined programmes; awin asks only when `programmedetails` says
-`joined`.
+`joined`. **Live:** for a programme not joined, Awin answers **401** with
+`missing.relationship`, which awin reports as exit 4 rather than as a
+refused token.
 
 ### `GET /publishers/{id}/transactions/` (`awin transactions`)
 
@@ -116,13 +137,19 @@ consecutive windows of at most 31 days (`since T00:00:00` to `until
 T23:59:59`), makes one call per window, and drops a transaction seen twice.
 A range of 20 windows or more is spaced 3 s a call for the rate limit.
 
+**Live:** the limit counts the dates' days apart, not hours: a window from
+one day's 00:00:00 to the 23:59:59 of the day 31 days later (32 calendar
+days) is answered; 62 and 366 days are refused with 400 `input.validation`.
+awin's 31-calendar-day windows stay inside it. A date without its time is a 400 `type.mismatch`.
+An empty window answers `[]`.
+
 Amounts are JSON numbers inside `{amount, currency}` (`saleAmount`,
 `commissionAmount`); awin prints them as string decimals and sums them
 exactly. Fields read: `id, transactionDate, advertiserId, commissionStatus,
 saleAmount, commissionAmount, clickRefs.clickRef, clickDate, validationDate,
 type, declineReason, customerCountry, voucherCode, amended,
-paidToPublisher`. Whether `timezone` shifts the timestamps in the answer is
-**unconfirmed**.
+paidToPublisher`. The transaction fields and whether `timezone` shifts the
+timestamps are **unconfirmed**: no transaction row has been seen live.
 
 ### `GET /publishers/{id}/reports/advertiser` (`awin report`)
 
@@ -138,7 +165,9 @@ bonusNo bonusValue bonusComm  totalNo totalValue totalComm  declinedNo declinedV
 
 with amounts as numbers. The current OpenAPI shows the array inside a
 `{"body": [...]}` wrapper, which looks like a generator artifact; awin reads
-both. No maximum range is documented (**unconfirmed**). `total*` appears to
+both. **Live:** a bare array (`[]` when empty), and a 400-day range is
+answered, so no 31-day limit applies here. The row fields are
+**unconfirmed**: no row has been seen live. `total*` appears to
 cover pending, confirmed and bonus, with declined apart (stated for the
 campaign report only).
 
@@ -153,6 +182,11 @@ also takes `clickref2` to `clickref6`. Answer: `{"url": "...", "shortUrl":
 "https://tidd.ly/..."}` (the short link only with `shorten: true`).
 
 Traps:
+
+**Live:** the link is `https://www.awin1.com/cread.php?awinmid=…&awinaffid=…`
+followed by every parameter, empty ones included (`campaign=&clickref=…
+&clickref2=` … `&clickref6=`), then `ued` and an undocumented `platform=pl`.
+No `shortUrl` without `shorten`.
 
 - An advertiser that does not allow the link builder answers with
   `"description": "Unknown error! Please try again later!"` and no `url`; the
@@ -182,12 +216,12 @@ characters and need no escaping.
 ### `GET /publishers/{id}/linkbuilder/quota` (`awin link-quota`)
 
 ```json
-{"shorten": {"publisherId": 1000001, "limit": "100", "usage": 7}}
+{"shorten": {"publisherId": 1000001, "limit": 100, "usage": 7}}
 ```
 
 Short links per 24 hours. The field table calls `publisherId` and `limit`
-strings while the example shows numbers; awin reads both. 100 is an example,
-not a documented limit.
+strings while the example shows numbers; awin reads both. **Live:** all
+three are numbers.
 
 ### `POST /publisher/{id}/promotions` (`awin offers`)
 
@@ -211,7 +245,11 @@ The path says **`publisher`, singular**, unlike every other endpoint.
 name, joined}, title, description, terms, startDate, endDate, url,
 urlTracking, regions {all, list [{countryCode}]}, voucher {code, exclusive}`.
 The docs disagree on the date format (`YYYY-MM-DD` in 2022,
-`YYYY-MM-DDT00:00:00.000` now); awin keeps the date part.
+`YYYY-MM-DDT00:00:00.000` now). **Live:** neither:
+`"2026-12-01T00:00:00+00:00"` (an example, not a real offer), with an offset, for `startDate`, `endDate` and
+`dateAdded`; awin keeps the date part. Each offer also carries `status` and
+`categories`, and a promotion with no voucher has no `voucher` key. Offers
+of a programme not yet joined are listed with `membership: all`.
 
 ### `GET /publishers/{id}/awinfeeds/download/{advertiser}-retail-{locale}.jsonl` (`awin feeds`)
 
@@ -224,6 +262,10 @@ availability}` (prices are strings such as `"99.00 USD"`),
 
 Traps:
 
+- **Live:** `Accept: application/json` is answered with **406** Not
+  Acceptable. Awin's own example sends curl's default, `*/*`, and so does
+  awin. A feed download with that header is **unconfirmed**: the first try
+  was the 406.
 - A 200 only means the download started. **Check the last line**: if it is
   `{"error": 500, "message": "..."}`, the feed is incomplete. awin reports
   that as the warning `incomplete-feed` and returns what came before it.

@@ -63,16 +63,26 @@ pub fn run(ctx: &Ctx, a: &ApiCmd) -> Result<(), CliError> {
     let url = client.url(&a.api.path);
     let text = body.as_ref().map(Value::to_string);
     let pairs: Vec<(&str, String)> = query.iter().map(|(k, v)| (k.as_str(), v.clone())).collect();
-    let resp = client.send(|| {
+    let resp = client.send_any(|| {
         let r = HttpRequest::new(method.clone(), url.clone()).query(&pairs);
         match &text {
             Some(t) => r.header("Content-Type", "application/json").body(t.clone()),
             None => r,
         }
     })?;
-    match serde_json::from_str::<Value>(&resp.body) {
-        Ok(v) => output::json(&v),
-        Err(_) => println!("{}", resp.body),
+    let ok = (200..300).contains(&resp.status);
+    // Awin's own body, error answers included, as `gh api` does; under
+    // --json an error is the one error document instead.
+    if ok || !ctx.json() {
+        match serde_json::from_str::<Value>(&resp.body) {
+            Ok(v) => output::json(&v),
+            Err(_) if resp.body.is_empty() => {}
+            Err(_) => println!("{}", resp.body),
+        }
     }
-    Ok(())
+    if ok {
+        Ok(())
+    } else {
+        Err(crate::client::api_error(&resp))
+    }
 }

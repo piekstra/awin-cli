@@ -1,7 +1,7 @@
 {
   "shorten": {
     "publisherId": 1000001,
-    "limit": "100",
+    "limit": 100,
     "usage": 7
   }
 }

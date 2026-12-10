@@ -1,0 +1,36 @@
+{
+  "programmeInfo": {
+    "id": 2000003,
+    "name": "Example Lamp Store",
+    "displayUrl": "lamps.example.com",
+    "clickThroughUrl": "https://www.awin1.com/awclick.php?mid=2000003&id=1000001",
+    "deeplinkEnabled": true,
+    "description": "Third invented programme, joined and awaiting the advertiser.",
+    "membershipStatus": "Pending",
+    "logoUrl": "https://ui.awin.com/images/upload/merchant/profile/2000003.png",
+    "primaryRegion": {
+      "name": "United States",
+      "countryCode": "US"
+    },
+    "validDomains": [
+      {
+        "domain": "lamps.example.com"
+      }
+    ],
+    "currencyCode": "USD",
+    "primarySector": "Home",
+    "linkStatus": "offline",
+    "trackingTransparency": [
+      "Client-Side Tag"
+    ]
+  },
+  "kpi": {
+    "averagePaymentTime": "30 days",
+    "approvalPercentage": 80.0,
+    "epc": 0.05,
+    "conversionRate": 1.0,
+    "validationDays": 30,
+    "awinIndex": 10.0
+  },
+  "commissionRange": []
+}

@@ -56,9 +56,10 @@ each fixture through its parser; `tests/no_personal_data.rs` scans tracked
 files and holds the fixtures to invented values. Each test gets its own
 config directory, named with an atomic counter.
 
-The fixtures are shaped from Awin's documentation, not captured. When the
-first real answers arrive, compare their shape (never their values) with the
-fixtures and `docs/api.md`, and change both where they differ.
+The fixtures are shaped from Awin's documentation and checked against
+live answers from Awin's API, never captured. When a real answer
+differs, change the fixture's shape (never copy its values) and
+`docs/api.md` together.
 
 ## Awin
 
@@ -72,6 +73,9 @@ Read `docs/api.md` before changing a request. The traps:
 - The quota's `limit` may be a string.
 - An Enhanced feed's 200 can end in an error line: always read the last line.
 - No API gives a programme's cookie length.
+- Commission groups of a programme not joined answer 401
+  `missing.relationship`: not a refused token.
+- The feed download answers `Accept: application/json` with a 406.
 - Awin answers plain http with a 401 instead of refusing it: the client
   sends only to https.
 

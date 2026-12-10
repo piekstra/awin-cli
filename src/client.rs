@@ -25,6 +25,10 @@ const ATTEMPTS: u32 = 3;
 /// minute, so a wait of up to a minute is still worth it.
 const MAX_WAIT: Duration = Duration::from_secs(60);
 
+/// The code Awin gives when the publisher has no relationship with the
+/// advertiser asked about, with a 401 or a 404 (seen 2026-12-10).
+pub const MISSING_RELATIONSHIP: &str = "missing.relationship";
+
 /// Awin refused the token: wrong, revoked, or for another account.
 pub fn login_remedy() -> String {
     format!(
@@ -73,13 +77,32 @@ impl<'a, T: Transport> Client<'a, T> {
     /// One request with the token, retried on Awin's transient answers.
     /// Answers the raw response; an error status is mapped.
     pub fn send(&self, build: impl Fn() -> HttpRequest) -> Result<HttpResponse, CliError> {
+        let resp = self.send_any(build)?;
+        match resp.status {
+            200..=299 => Ok(resp),
+            _ => Err(api_error(&resp)),
+        }
+    }
+
+    /// [`Client::send`], answering the last response whatever its status,
+    /// for a caller that shows Awin's own error body (`awin api`). Only a
+    /// request that never got an answer is an error here.
+    pub fn send_any(&self, build: impl Fn() -> HttpRequest) -> Result<HttpResponse, CliError> {
         let mut attempt = 0;
         loop {
             attempt += 1;
-            let req = build()
-                .header("Authorization", format!("Bearer {}", self.token.expose()))
-                .header("Accept", "application/json")
-                .user_agent(BIN, env!("CARGO_PKG_VERSION"));
+            let mut req =
+                build().header("Authorization", format!("Bearer {}", self.token.expose()));
+            // JSON unless the request names its own type: the Enhanced feed
+            // answers `Accept: application/json` with a 406.
+            if !req
+                .headers
+                .iter()
+                .any(|(n, _)| n.eq_ignore_ascii_case("accept"))
+            {
+                req = req.header("Accept", "application/json");
+            }
+            let req = req.user_agent(BIN, env!("CARGO_PKG_VERSION"));
             if self.verbose {
                 // The path alone: a query can hold an account's ids.
                 let path = req.url.split('?').next().unwrap_or("");
@@ -90,7 +113,6 @@ impl<'a, T: Transport> Client<'a, T> {
             pk_cli_core::transport::require_secure_url(&req.url)?;
             let resp = block_on(self.transport.send(req))?;
             match resp.status {
-                200..=299 => return Ok(resp),
                 429 | 500 | 502 | 503 | 504 if attempt < ATTEMPTS => {
                     let wait =
                         resp.retry_after(crate::now() as i64)
@@ -100,7 +122,7 @@ impl<'a, T: Transport> Client<'a, T> {
                                 1 << attempt
                             }));
                     if wait > MAX_WAIT {
-                        return Err(api_error(&resp));
+                        return Ok(resp);
                     }
                     if self.verbose {
                         eprintln!(
@@ -111,7 +133,7 @@ impl<'a, T: Transport> Client<'a, T> {
                     }
                     (self.sleep)(wait);
                 }
-                _ => return Err(api_error(&resp)),
+                _ => return Ok(resp),
             }
         }
     }
@@ -161,13 +183,18 @@ pub fn printable(s: &str, max: usize) -> String {
     s.chars().filter(|c| !c.is_control()).take(max).collect()
 }
 
-/// What Awin said went wrong, from whichever of its error shapes the body
-/// has. Awin's newer APIs answer RFC 9457 problem details (`{"title",
-/// "detail", "code"}`); the legacy ones under api.awin.com document no
-/// shape, so `{"error", "description"}`, `{"code", "message"}` and
-/// `{"error": {"code", "message"}}` are read too. Never the rest of the
-/// body.
+#[cfg(test)]
 fn awin_says(v: &Value) -> String {
+    let (code, message) = awin_code_and_message(v);
+    awin_text(v, code, message)
+}
+
+/// The code and the message of an error body, from whichever of Awin's
+/// shapes it has. Awin's newer APIs answer RFC 9457 problem details
+/// (`{"title", "detail", "code"}`); the legacy ones under api.awin.com
+/// document no shape and answer `{"error", "description"}`, so
+/// `{"code", "message"}` and `{"error": {"code", "message"}}` are read too.
+fn awin_code_and_message(v: &Value) -> (Option<String>, Option<String>) {
     let pick = |v: &Value, keys: &[&str]| -> Option<String> {
         keys.iter().find_map(|k| match &v[*k] {
             Value::String(s) if !s.trim().is_empty() => Some(s.clone()),
@@ -190,6 +217,10 @@ fn awin_says(v: &Value) -> String {
         ],
     )
     .or_else(|| pick(nested, &["message", "description"]));
+    (code, message)
+}
+
+fn awin_text(v: &Value, code: Option<String>, message: Option<String>) -> String {
     if code.is_none() && message.is_none() {
         // A body in no known shape, such as the link builder's
         // `{"status": 400, "destinationUrl": "deeplinkNotPermitted"}`: name
@@ -215,13 +246,24 @@ fn awin_says(v: &Value) -> String {
 /// An error answer, mapped onto the family's exit codes.
 pub fn api_error(resp: &HttpResponse) -> CliError {
     let v: Value = serde_json::from_str(&resp.body).unwrap_or(Value::Null);
-    let said = awin_says(&v);
+    let (code, message) = awin_code_and_message(&v);
+    let missing_relationship = code.as_deref() == Some(MISSING_RELATIONSHIP);
+    let said = awin_text(&v, code, message);
     let status = resp.status;
     let what = if said.is_empty() {
         format!("Awin answered {status}")
     } else {
         format!("Awin answered {status} ({said})")
     };
+    if missing_relationship {
+        // Awin answers this with a 401 (commission groups) or a 404
+        // (programme details): the token is fine, the programme is not
+        // joined.
+        return CliError::NotFound(what).with_remedy(format!(
+            "this publisher has no such relationship with the advertiser: `{BIN} programme <ID>` \
+             shows the membership, and commission groups come once the programme is joined"
+        ));
+    }
     let e = match status {
         401 => CliError::Auth(what)
             .because(Reason::CredentialRefused)
@@ -283,6 +325,27 @@ mod tests {
         let mut c = Client::new(t, "https://api.example", Secret::new("synthetic-token"));
         c.sleep = |_| {};
         c
+    }
+
+    #[test]
+    fn no_relationship_is_not_a_refused_token() {
+        for status in [401, 404] {
+            let resp = HttpResponse::new(
+                status,
+                r#"{"error":"missing.relationship","description":"No relationship exists"}"#,
+            );
+            let e = api_error(&resp);
+            assert_eq!(e.exit_code(), 4, "{status}");
+            assert!(e
+                .to_string()
+                .contains("missing.relationship: No relationship exists"));
+            assert!(e.remedy().unwrap().contains("programme"));
+        }
+        let e = api_error(&HttpResponse::new(
+            401,
+            r#"{"error":"invalid_token","description":"Invalid access token"}"#,
+        ));
+        assert_eq!(e.exit_code(), 3);
     }
 
     #[test]
