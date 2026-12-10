@@ -181,12 +181,12 @@ campaign report only).
 also takes `clickref2` to `clickref6`. Answer: `{"url": "...", "shortUrl":
 "https://tidd.ly/..."}` (the short link only with `shorten: true`).
 
-Traps:
-
 **Live:** the link is `https://www.awin1.com/cread.php?awinmid=…&awinaffid=…`
 followed by every parameter, empty ones included (`campaign=&clickref=…
 &clickref2=` … `&clickref6=`), then `ued` and an undocumented `platform=pl`.
 No `shortUrl` without `shorten`.
+
+Traps:
 
 - An advertiser that does not allow the link builder answers with
   `"description": "Unknown error! Please try again later!"` and no `url`; the

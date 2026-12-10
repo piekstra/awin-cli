@@ -399,6 +399,37 @@ mod tests {
     }
 
     #[test]
+    fn a_request_keeps_its_own_accept_and_others_ask_for_json() {
+        let t = Canned::new(vec![
+            HttpResponse::new(200, "x"),
+            HttpResponse::new(200, "{}"),
+        ]);
+        let c = client(&t);
+        c.send(|| HttpRequest::get("https://api.example/feed.jsonl").header("Accept", "*/*"))
+            .unwrap();
+        c.get("/x", &[]).unwrap();
+        let accepts: Vec<Vec<String>> = t
+            .sent
+            .borrow()
+            .iter()
+            .map(|r| {
+                r.headers
+                    .iter()
+                    .filter(|(n, _)| n.eq_ignore_ascii_case("accept"))
+                    .map(|(_, v)| v.clone())
+                    .collect()
+            })
+            .collect();
+        assert_eq!(
+            accepts,
+            vec![
+                vec!["*/*".to_string()],
+                vec!["application/json".to_string()]
+            ]
+        );
+    }
+
+    #[test]
     fn errors_map_onto_exit_codes() {
         let e = api_error(&HttpResponse::new(
             401,
