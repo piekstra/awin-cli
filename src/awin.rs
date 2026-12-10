@@ -95,7 +95,15 @@ pub fn programme_row(p: &Value, relationship: Option<&str>) -> Value {
     if let Some(r) = relationship {
         o.insert("relationship".into(), r.into());
     }
-    put(&mut o, "status", p["status"].clone());
+    // Awin capitalizes it ("Active"); awin's values are lower case.
+    put(
+        &mut o,
+        "status",
+        p["status"]
+            .as_str()
+            .map(|x| Value::from(x.to_lowercase()))
+            .unwrap_or(Value::Null),
+    );
     put(&mut o, "region", p["primaryRegion"]["countryCode"].clone());
     put(&mut o, "currency", p["currencyCode"].clone());
     put(&mut o, "sector", p["primarySector"].clone());
@@ -612,7 +620,9 @@ pub fn feed<T: Transport>(
     let url = c.url(&format!(
         "/publishers/{publisher}/awinfeeds/download/{advertiser}-retail-{locale}.jsonl"
     ));
-    let resp = c.send(|| pk_cli_core::transport::HttpRequest::get(url.clone()))?;
+    // JSON Lines: Awin answers `Accept: application/json` here with a 406.
+    let resp =
+        c.send(|| pk_cli_core::transport::HttpRequest::get(url.clone()).header("Accept", "*/*"))?;
     Ok(parse_feed(&resp.body))
 }
 

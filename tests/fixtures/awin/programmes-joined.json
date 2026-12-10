@@ -12,7 +12,7 @@
       "countryCode": "US"
     },
     "primarySector": "Electronics",
-    "status": "active",
+    "status": "Active",
     "validDomains": [
       {
         "domain": "www.example.com"
@@ -36,7 +36,7 @@
       "countryCode": "GB"
     },
     "primarySector": "Technology",
-    "status": "active",
+    "status": "Active",
     "validDomains": [],
     "linkStatus": null
   }

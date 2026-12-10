@@ -1,0 +1,4 @@
+{
+  "error": "missing.relationship",
+  "description": "No relationship exists between publisherId 1000001 and advertiserId 2000003"
+}

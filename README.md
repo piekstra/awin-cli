@@ -100,8 +100,8 @@ ask; `--dry-run` shows the request instead.
 |---|---|
 | 0 | Done |
 | 2 | Bad arguments, or no publisher account chosen |
-| 3 | No token, or Awin refused it (401) or the account (403) |
-| 4 | Not found |
+| 3 | No token, or Awin refused it (a 401 other than `missing.relationship`) or the account (403) |
+| 4 | Not found, or no relationship with the advertiser (`missing.relationship`, which Awin sends with a 401 or a 404) |
 | 5 | Awin failed or answered something unexpected |
 | 6 | A write needs confirmation (`--force`) |
 

@@ -105,6 +105,13 @@ pub fn get(ctx: &Ctx, a: &ProgrammeArgs) -> Result<(), CliError> {
             if let Some(d) = v["description"].as_str() {
                 o.insert("description".into(), one_line(d, 200).into());
             }
+            if v.get("commission").is_none() {
+                // Awin gave a pending programme an empty commissionRange.
+                o.insert(
+                    "commission".into(),
+                    "none in Awin's answer; see the profile page".into(),
+                );
+            }
             o.insert(
                 "cookie_length".into(),
                 "not in Awin's API; see the profile page".into(),

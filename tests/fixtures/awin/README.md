@@ -16,6 +16,14 @@ Rules, enforced by `tests/no_personal_data.rs`:
 - `error-unauthorized.json` is the body api.awin.com answered to an invalid
   token on 2026-12-10, which names no account.
 
+The shapes were then checked against live answers from Awin's API
+(`docs/api.md` marks them **live**) and the fixtures changed to match: a
+capitalized programme `status`, a numeric quota `limit`, offer dates with an
+offset, a pending programme with an empty `commissionRange`, and the error
+codes `missing.relationship` and `input.validation`. The field names of
+those error bodies were not captured; the fixtures assume
+`{"error", "description"}`, the shape of Awin's 401 bodies.
+
 When a real answer differs from a fixture, change the fixture to the real
 shape with invented values, and note the difference in `docs/api.md`. Never
 commit a real answer.

@@ -1,0 +1,4 @@
+{
+  "error": "input.validation",
+  "description": "This endpoint only supports a date range of 31 days. Please adjust your startDate or endDate."
+}

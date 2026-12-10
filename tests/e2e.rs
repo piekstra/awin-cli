@@ -178,6 +178,7 @@ fn programmes_by_relationship() {
     let first = &v["items"][0];
     assert_eq!(first["advertiser_id"], 2000001);
     assert_eq!(first["relationship"], "joined");
+    assert_eq!(first["status"], "active", "lower case, as Awin's is not");
     assert_eq!(first["region"], "US");
     assert_eq!(
         first["domains"],
@@ -253,12 +254,78 @@ fn a_programme_not_joined_reads_without_its_groups() {
         w.stub.to("/commissiongroups").is_empty(),
         "not asked when not joined"
     );
-    w.fails(&["programme", "2000009"], 4);
-    let e = w.fails(&["commission-groups", "2000002"], 3);
-    assert_eq!(e["error"]["reason"], "forbidden");
+    let e = w.fails(&["programme", "2000009"], 4);
+    assert!(e["error"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("missing.relationship"));
+    // Awin answers 401 here; that is no reason to sign in again.
+    let e = w.fails(&["commission-groups", "2000002"], 4);
+    assert!(
+        e["error"]["remedy"].as_str().unwrap().contains("programme"),
+        "{e}"
+    );
+    assert!(e["error"].get("reason").is_none(), "{e}");
     let v = w.json(&["commission-groups", "2000001"]);
     assert_eq!(v["schema"], "commission-group-list/v1");
     assert_eq!(v["items"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn a_pending_programme_has_no_commission_yet() {
+    let w = World::new();
+    let v = w.json(&["programme", "2000003"]);
+    assert_eq!(v["membership"], "pending");
+    assert_eq!(v["link_status"], "offline");
+    assert!(v.get("commission").is_none(), "{v}");
+    assert!(v.get("commission_groups").is_none());
+    assert!(w.stub.to("/commissiongroups").is_empty());
+}
+
+#[test]
+fn api_shows_awins_own_error_body() {
+    let w = World::new();
+    let out = w
+        .awin()
+        .args([
+            "api",
+            "GET",
+            "/publishers/1000001/programmedetails",
+            "--query",
+            "advertiserId=2000009",
+        ])
+        .assert()
+        .code(4);
+    let body: Value = serde_json::from_slice(&out.get_output().stdout).unwrap();
+    assert_eq!(body["error"], "missing.relationship");
+    // Under --json the one document is the error.
+    let e = w.fails(
+        &[
+            "api",
+            "GET",
+            "/publishers/1000001/programmedetails",
+            "--query",
+            "advertiserId=2000009",
+        ],
+        4,
+    );
+    assert_eq!(e["error"]["code"], "not_found");
+    let e = w.fails(
+        &[
+            "api",
+            "GET",
+            "/publishers/1000001/transactions/",
+            "--query",
+            "startDate=2026-01-01T00:00:00",
+            "--query",
+            "endDate=2026-03-01T00:00:00",
+        ],
+        5,
+    );
+    assert!(e["error"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("date range of 31 days"));
 }
 
 #[test]
@@ -439,6 +506,9 @@ fn transactions_split_a_long_range_into_31_day_calls() {
         serde_json::json!({"amount": "5.50", "currency": "USD"})
     );
     assert_eq!(items[0]["clickref"], "instagram-post-2");
+    assert!(calls
+        .iter()
+        .all(|r| r.header("Accept") == Some("application/json")));
     assert_eq!(items[2]["id"], 4000000001u64);
     let totals = v["totals"].as_array().unwrap();
     assert_eq!(totals.len(), 3);
@@ -531,6 +601,12 @@ fn offers_and_feeds() {
 
     let f = w.json(&["feeds", "2000001"]);
     assert_eq!(f["schema"], "product-list/v1");
+    let r = w.stub.to(".jsonl").pop().unwrap();
+    assert_eq!(
+        r.header("Accept"),
+        Some("*/*"),
+        "Awin answers a JSON Accept with a 406"
+    );
     assert_eq!(f["items"][0]["id"], "SKU-0001");
     assert_eq!(f["items"][0]["price"], "99.00 USD");
     assert!(f["items"][0]["tracking_link"]
