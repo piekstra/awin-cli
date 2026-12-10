@@ -1,0 +1,13 @@
+/target
+**/*.rs.bk
+Cargo.lock.orig
+.DS_Store
+.twapp-*.json
+/.research
+
+# Never commit a real Awin answer: no captures, HAR files or reports.
+# Fixtures are invented (tests/fixtures/README.md).
+/captures
+*.har
+*.raw.json
+*.csv

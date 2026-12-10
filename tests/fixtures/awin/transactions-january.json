@@ -1,0 +1,70 @@
+[
+  {
+    "id": 4000000001,
+    "url": "https://www.example.com/",
+    "advertiserId": 2000001,
+    "publisherId": 1000001,
+    "commissionSharingPublisherId": null,
+    "commissionSharingSelectedRatePublisherId": null,
+    "campaign": null,
+    "siteName": "Example Publisher",
+    "commissionStatus": "approved",
+    "commissionAmount": {
+      "amount": 10.0,
+      "currency": "USD"
+    },
+    "saleAmount": {
+      "amount": 200.0,
+      "currency": "USD"
+    },
+    "ipHash": "-1000000000000000001",
+    "customerCountry": "US",
+    "clickRefs": {
+      "clickRef": "tiktok-post-1",
+      "clickRef2": null,
+      "clickRef3": null,
+      "clickRef4": null,
+      "clickRef5": null,
+      "clickRef6": null
+    },
+    "clickDate": "2026-01-10T12:00:00",
+    "transactionDate": "2026-01-11T09:30:00",
+    "validationDate": "2026-02-10T00:00:00",
+    "type": "Commission group transaction",
+    "declineReason": null,
+    "voucherCodeUsed": false,
+    "voucherCode": null,
+    "lapseTime": 77400,
+    "amended": false,
+    "amendReason": null,
+    "oldSaleAmount": null,
+    "oldCommissionAmount": null,
+    "clickDevice": "iPhone",
+    "transactionDevice": "iPhone",
+    "publisherUrl": "https://www.example.com/designs",
+    "advertiserCountry": "US",
+    "orderRef": "ORDER-0001",
+    "customParameters": [],
+    "transactionParts": [
+      {
+        "commissionGroupId": 5000001,
+        "amount": 200.0,
+        "commissionAmount": 10.0,
+        "commissionGroupCode": "DEFAULT",
+        "commissionGroupName": "Default Commission",
+        "trackedParts": [
+          {
+            "code": "DEFAULT",
+            "amount": 200.0,
+            "currency": "USD"
+          }
+        ]
+      }
+    ],
+    "paidToPublisher": true,
+    "paymentId": 6000001,
+    "transactionQueryId": 0,
+    "originalSaleAmount": null,
+    "basketProducts": null
+  }
+]

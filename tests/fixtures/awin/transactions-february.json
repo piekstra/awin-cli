@@ -1,0 +1,123 @@
+[
+  {
+    "id": 4000000002,
+    "url": "https://www.example.com/",
+    "advertiserId": 2000001,
+    "publisherId": 1000001,
+    "commissionSharingPublisherId": null,
+    "commissionSharingSelectedRatePublisherId": null,
+    "campaign": null,
+    "siteName": "Example Publisher",
+    "commissionStatus": "pending",
+    "commissionAmount": {
+      "amount": 5.5,
+      "currency": "USD"
+    },
+    "saleAmount": {
+      "amount": 110.0,
+      "currency": "USD"
+    },
+    "ipHash": "-1000000000000000002",
+    "customerCountry": "US",
+    "clickRefs": {
+      "clickRef": "instagram-post-2",
+      "clickRef2": null,
+      "clickRef3": null,
+      "clickRef4": null,
+      "clickRef5": null,
+      "clickRef6": null
+    },
+    "clickDate": "2026-02-14T20:00:00",
+    "transactionDate": "2026-02-15T08:00:00",
+    "validationDate": null,
+    "type": "Commission group transaction",
+    "declineReason": null,
+    "voucherCodeUsed": false,
+    "voucherCode": null,
+    "lapseTime": 43200,
+    "amended": false,
+    "amendReason": null,
+    "oldSaleAmount": null,
+    "oldCommissionAmount": null,
+    "clickDevice": "Android",
+    "transactionDevice": "Android",
+    "publisherUrl": "https://www.example.com/designs",
+    "advertiserCountry": "US",
+    "orderRef": "ORDER-0002",
+    "customParameters": [],
+    "transactionParts": [
+      {
+        "commissionGroupId": 5000001,
+        "amount": 110.0,
+        "commissionAmount": 5.5,
+        "commissionGroupCode": "DEFAULT",
+        "commissionGroupName": "Default Commission",
+        "trackedParts": [
+          {
+            "code": "DEFAULT",
+            "amount": 110.0,
+            "currency": "USD"
+          }
+        ]
+      }
+    ],
+    "paidToPublisher": false,
+    "paymentId": 0,
+    "transactionQueryId": 0,
+    "originalSaleAmount": null,
+    "basketProducts": null
+  },
+  {
+    "id": 4000000003,
+    "url": "https://www.example.com/",
+    "advertiserId": 2000001,
+    "publisherId": 1000001,
+    "commissionSharingPublisherId": null,
+    "commissionSharingSelectedRatePublisherId": null,
+    "campaign": null,
+    "siteName": "Example Publisher",
+    "commissionStatus": "declined",
+    "commissionAmount": {
+      "amount": 2.25,
+      "currency": "USD"
+    },
+    "saleAmount": {
+      "amount": 45.0,
+      "currency": "USD"
+    },
+    "ipHash": "-1000000000000000003",
+    "customerCountry": "CA",
+    "clickRefs": {
+      "clickRef": null,
+      "clickRef2": null,
+      "clickRef3": null,
+      "clickRef4": null,
+      "clickRef5": null,
+      "clickRef6": null
+    },
+    "clickDate": "2026-02-01T10:00:00",
+    "transactionDate": "2026-02-02T10:00:00",
+    "validationDate": "2026-02-20T00:00:00",
+    "type": "Commission group transaction",
+    "declineReason": "Order returned",
+    "voucherCodeUsed": false,
+    "voucherCode": null,
+    "lapseTime": 86400,
+    "amended": false,
+    "amendReason": null,
+    "oldSaleAmount": null,
+    "oldCommissionAmount": null,
+    "clickDevice": "Windows",
+    "transactionDevice": "Windows",
+    "publisherUrl": null,
+    "advertiserCountry": "US",
+    "orderRef": "ORDER-0003",
+    "customParameters": [],
+    "transactionParts": [],
+    "paidToPublisher": false,
+    "paymentId": 0,
+    "transactionQueryId": 0,
+    "originalSaleAmount": null,
+    "basketProducts": null
+  }
+]

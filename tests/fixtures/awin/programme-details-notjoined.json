@@ -1,0 +1,39 @@
+{
+  "programmeInfo": {
+    "id": 2000002,
+    "name": "Example Gadget Shop",
+    "displayUrl": "gadgets.example.com",
+    "clickThroughUrl": "https://www.awin1.com/awclick.php?mid=2000002&id=1000001",
+    "deeplinkEnabled": false,
+    "description": "Second invented programme.",
+    "membershipStatus": "Notjoined",
+    "logoUrl": "https://ui.awin.com/images/upload/merchant/profile/2000002.png",
+    "primaryRegion": {
+      "name": "United Kingdom",
+      "countryCode": "GB"
+    },
+    "validDomains": [],
+    "currencyCode": "GBP",
+    "primarySector": "Technology"
+  },
+  "kpi": {
+    "averagePaymentTime": null,
+    "approvalPercentage": null,
+    "epc": null,
+    "conversionRate": null,
+    "validationDays": null,
+    "awinIndex": null
+  },
+  "commissionRange": [
+    {
+      "min": 2.0,
+      "max": 8.5,
+      "type": "percentage"
+    },
+    {
+      "min": 1.0,
+      "max": 1.0,
+      "type": "amount"
+    }
+  ]
+}

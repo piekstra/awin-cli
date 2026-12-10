@@ -1,0 +1,43 @@
+[
+  {
+    "id": 2000001,
+    "name": "Example Pixel Displays",
+    "displayUrl": "www.example.com",
+    "clickThroughUrl": "https://www.awin1.com/awclick.php?mid=2000001&id=1000001",
+    "logoUrl": "https://ui.awin.com/images/upload/merchant/profile/2000001.png",
+    "description": "Invented programme for the tests.",
+    "currencyCode": "USD",
+    "primaryRegion": {
+      "name": "United States",
+      "countryCode": "US"
+    },
+    "primarySector": "Electronics",
+    "status": "active",
+    "validDomains": [
+      {
+        "domain": "www.example.com"
+      },
+      {
+        "domain": "shop.example.com"
+      }
+    ],
+    "linkStatus": "online"
+  },
+  {
+    "id": 2000002,
+    "name": "Example Gadget Shop",
+    "displayUrl": "gadgets.example.com",
+    "clickThroughUrl": "https://www.awin1.com/awclick.php?mid=2000002&id=1000001",
+    "logoUrl": "https://ui.awin.com/images/upload/merchant/profile/2000002.png",
+    "description": "Second invented programme.",
+    "currencyCode": "GBP",
+    "primaryRegion": {
+      "name": "United Kingdom",
+      "countryCode": "GB"
+    },
+    "primarySector": "Technology",
+    "status": "active",
+    "validDomains": [],
+    "linkStatus": null
+  }
+]

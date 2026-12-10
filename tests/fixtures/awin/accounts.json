@@ -1,0 +1,17 @@
+{
+  "userId": 3000001,
+  "accounts": [
+    {
+      "accountId": 1000001,
+      "accountName": "Example Publisher",
+      "accountType": "publisher",
+      "userRole": "userAdmin"
+    },
+    {
+      "accountId": 2000001,
+      "accountName": "Example Advertiser",
+      "accountType": "advertiser",
+      "userRole": "userOwner"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "data": [
+    {
+      "promotionId": 7000001,
+      "type": "voucher",
+      "advertiser": {
+        "id": 2000001,
+        "name": "Example Pixel Displays",
+        "joined": true
+      },
+      "title": "10% off pixel displays",
+      "description": "An invented voucher for the tests.",
+      "terms": "Invented terms.",
+      "startDate": "2026-12-01T00:00:00.000",
+      "endDate": "2026-12-31T23:59:59.000",
+      "url": "https://www.example.com/sale",
+      "urlTracking": "https://www.awin1.com/cread.php?awinmid=2000001&awinaffid=1000001&ued=https%3A%2F%2Fwww.example.com%2Fsale",
+      "dateAdded": "2026-11-30T09:00:00.000",
+      "campaign": "",
+      "regions": {
+        "all": false,
+        "list": [
+          {
+            "name": "United States",
+            "countryCode": "US"
+          },
+          {
+            "name": "Canada",
+            "countryCode": "CA"
+          }
+        ]
+      },
+      "voucher": {
+        "code": "EXAMPLE10",
+        "exclusive": false,
+        "attributable": true
+      }
+    },
+    {
+      "promotionId": 7000002,
+      "type": "promotion",
+      "advertiser": {
+        "id": 2000001,
+        "name": "Example Pixel Displays",
+        "joined": true
+      },
+      "title": "Free shipping this week",
+      "description": "An invented promotion.",
+      "terms": "",
+      "startDate": "2026-12-08T00:00:00.000",
+      "endDate": "2026-12-14T23:59:59.000",
+      "url": "https://www.example.com/",
+      "urlTracking": "https://www.awin1.com/cread.php?awinmid=2000001&awinaffid=1000001&ued=https%3A%2F%2Fwww.example.com%2F",
+      "dateAdded": "2026-12-07T09:00:00.000",
+      "campaign": "",
+      "regions": {
+        "all": true
+      }
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 200,
+    "total": 2
+  }
+}

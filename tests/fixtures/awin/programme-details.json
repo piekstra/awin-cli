@@ -1,0 +1,43 @@
+{
+  "programmeInfo": {
+    "id": 2000001,
+    "name": "Example Pixel Displays",
+    "displayUrl": "www.example.com",
+    "clickThroughUrl": "https://www.awin1.com/awclick.php?mid=2000001&id=1000001",
+    "deeplinkEnabled": true,
+    "description": "Invented programme for the tests.",
+    "membershipStatus": "Joined",
+    "logoUrl": "https://ui.awin.com/images/upload/merchant/profile/2000001.png",
+    "primaryRegion": {
+      "name": "United States",
+      "countryCode": "US"
+    },
+    "validDomains": [
+      {
+        "domain": "www.example.com"
+      }
+    ],
+    "currencyCode": "USD",
+    "primarySector": "Electronics",
+    "linkStatus": "online",
+    "trackingTransparency": [
+      "Client-Side Tag",
+      "Server-to-Server"
+    ]
+  },
+  "kpi": {
+    "averagePaymentTime": "30 days",
+    "approvalPercentage": 90.0,
+    "epc": 0.11,
+    "conversionRate": 1.5,
+    "validationDays": 30,
+    "awinIndex": 50.0
+  },
+  "commissionRange": [
+    {
+      "min": 5.0,
+      "max": 5.0,
+      "type": "percentage"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "advertiser": 2000001,
+  "publisher": 1000001,
+  "commissionGroups": [
+    {
+      "groupId": 5000001,
+      "groupCode": "DEFAULT",
+      "groupName": "Default Commission",
+      "type": "percentage",
+      "percentage": 5
+    },
+    {
+      "groupId": 5000002,
+      "groupCode": "LEAD",
+      "groupName": "Newsletter sign-up",
+      "type": "fix",
+      "amount": 1,
+      "currency": "USD"
+    }
+  ]
+}
