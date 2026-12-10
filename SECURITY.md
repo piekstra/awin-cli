@@ -17,9 +17,12 @@ request's method and path without its query.
 
 ## Where the token goes
 
-Only to `https://api.awin.com`, as an `Authorization: Bearer` header. The
-HTTP client follows no redirect, so the header never reaches another host.
-`awin api` takes a path, never a full URL.
+Only to `https://api.awin.com`, as an `Authorization: Bearer` header, never
+in a URL. Awin answers plain `http://` with a 401 instead of refusing it, so
+the client refuses any address that is not https before the token is
+attached. The HTTP client follows no redirect, so the header never reaches
+another host. `awin api` takes a path, never a full URL. `awin link --local`
+and `--dry-run` read no token at all.
 
 ## What awin changes at Awin
 
@@ -31,8 +34,8 @@ without a terminal needs `--force`.
 ## Revoking
 
 `awin auth logout` removes the token; `--forget` also removes the vault's
-key and the settings. A token is revoked at Awin on its API Credentials
-page, which issues a new one.
+key and the settings. A token is revoked at Awin under Settings, User
+settings, API credentials.
 
 ## Reporting
 
