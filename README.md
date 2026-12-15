@@ -43,7 +43,7 @@ programme.
 6. Store it: `pbpaste | awin auth login --stdin`. awin checks it with Awin
    before storing it, and picks the publisher account if the token reaches
    one.
-7. Run `awin auth key` once, with someone at the screen: macOS may ask
+7. Run `awin auth key` once, right after the install: macOS may ask
    whether `awin` may use its keychain item; answer Always Allow.
 8. Check: `awin accounts`, then `awin programmes`.
 

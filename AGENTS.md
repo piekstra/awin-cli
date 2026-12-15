@@ -84,4 +84,4 @@ Read `docs/api.md` before changing a request. The traps:
 `make verify` is the gate and mirrors CI. Release by pushing a tag `v*`
 matching `Cargo.toml`'s version (`.github/workflows/release.yml`), and only
 with the owner. Install with `make install`, which signs the binary; run
-`awin auth key` once with someone at the screen after each new binary.
+`awin auth key` once after each new binary and answer its one dialog with Always Allow.
